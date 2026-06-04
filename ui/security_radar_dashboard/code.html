@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VIDS // SECURITY RADAR</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Hanken+Grotesk:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Chart.js for data visualization since Recharts is React-specific and this is a single HTML file -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+        body {
+            background-color: #090a0f;
+            color: #dde3eb;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(17, 21, 34, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid #1f293d;
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: #00f0ff;
+            box-shadow: 0px 0px 15px rgba(0, 240, 255, 0.15);
+        }
+        .scanner-hud {
+            position: relative;
+            overflow: hidden;
+        }
+        .scanner-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: #00f0ff;
+            box-shadow: 0 0 15px #00f0ff;
+            animation: scan 3s linear infinite;
+            z-index: 10;
+        }
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+        .radar-pulse {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.33); opacity: 0.8; }
+            80%, 100% { opacity: 0; }
+        }
+        .marquee {
+            white-space: nowrap;
+            animation: marquee 30s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .font-plate-id { font-family: 'JetBrains Mono', monospace; }
+        .font-data-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .tab-active {
+            color: #00f0ff;
+            border-bottom: 2px solid #00f0ff;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "outline-variant": "#3b494b",
+                        "outline": "#849495",
+                        "on-primary-container": "#006970",
+                        "surface": "#0e141a",
+                        "primary-container": "#00f0ff",
+                        "primary": "#dbfcff",
+                        "surface-container": "#1a2026",
+                        "surface-bright": "#333a40",
+                        "error": "#ffb4ab",
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                    },
+                    fontFamily: {
+                        "headline-sm": ["Sora"],
+                        "label-caps": ["JetBrains Mono"],
+                        "data-mono": ["JetBrains Mono"],
+                        "headline-md": ["Sora"],
+                        "plate-id": ["JetBrains Mono"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-body-md text-on-surface">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/70 backdrop-blur-xl border-b border-outline-variant shadow-[0px_0px_15px_rgba(0,240,255,0.15)] flex justify-between items-center px-lg py-md">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary-container text-3xl" style="font-variation-settings: 'FILL' 1;">security</span>
+<h1 class="font-plate-id text-headline-md text-primary tracking-widest">VIDS // SECURITY RADAR</h1>
+</div>
+<div class="hidden md:flex flex-1 mx-xl overflow-hidden bg-surface-container-low py-1">
+<div class="marquee font-data-mono text-error text-sm flex gap-12">
+<span>🔴 CRITICAL: STOLEN PLATE DETECTED [KA01XY9999] - ZONE 4</span>
+<span>⚠️ SYSTEM ALERT: UNREGISTERED VEHICLE AT MAIN GATE</span>
+<span>🟢 NETWORK STABLE: 42 NODES ACTIVE</span>
+<span>🔴 CRITICAL: STOLEN PLATE DETECTED [KA01XY9999] - ZONE 4</span>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">settings</button>
+<div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-surface text-sm" style="font-variation-settings: 'FILL' 1;">person</span>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-full w-64 z-40 bg-surface-container/80 backdrop-blur-md border-r border-outline-variant flex flex-col pt-24 pb-lg hidden md:flex">
+<div class="px-md mb-lg">
+<div class="flex items-center gap-3 p-3 bg-surface-bright/20 rounded-lg">
+<div class="w-10 h-10 bg-primary/20 flex items-center justify-center rounded border border-primary/40">
+<span class="material-symbols-outlined text-primary">terminal</span>
+</div>
+<div>
+<div class="font-label-caps text-primary text-xs">OPERATOR_01</div>
+<div class="text-[10px] text-outline">Terminal Active</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col flex-1">
+<a class="flex items-center gap-3 px-6 py-4 text-primary border-r-4 border-primary bg-primary/10 transition-all font-label-caps text-xs" href="#">
+<span class="material-symbols-outlined">dashboard</span> DASHBOARD
+            </a>
+<a class="flex items-center gap-3 px-6 py-4 text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-xs" href="#">
+<span class="material-symbols-outlined">radar</span> LIVE TRACKING
+            </a>
+<a class="flex items-center gap-3 px-6 py-4 text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-xs" href="#">
+<span class="material-symbols-outlined">license</span> PLATE DATABASE
+            </a>
+<a class="flex items-center gap-3 px-6 py-4 text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-xs" href="#">
+<span class="material-symbols-outlined">analytics</span> ANALYTICS
+            </a>
+<a class="flex items-center gap-3 px-6 py-4 text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-xs" href="#">
+<span class="material-symbols-outlined">terminal</span> SYSTEM LOGS
+            </a>
+</div>
+<div class="px-md mt-auto">
+<button class="w-full py-3 bg-on-tertiary-container text-white font-label-caps text-xs rounded hover:opacity-90 active:scale-95 transition-all">
+                EMERGENCY LOCKDOWN
+            </button>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="md:ml-64 pt-24 px-md md:px-lg pb-32">
+<!-- Quick Stats -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter mb-lg">
+<div class="glass-card p-md flex items-center gap-md">
+<div class="w-12 h-12 rounded bg-primary-container/10 border border-primary-container/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-container">shield</span>
+</div>
+<div>
+<div class="text-xs text-outline font-label-caps">Vessels Scanned</div>
+<div class="text-2xl font-headline-md text-primary">1,284</div>
+</div>
+</div>
+<div class="glass-card p-md flex items-center gap-md">
+<div class="w-12 h-12 rounded bg-error/10 border border-error/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-error">warning</span>
+</div>
+<div>
+<div class="text-xs text-outline font-label-caps">Threats Flagged</div>
+<div class="text-2xl font-headline-md text-error">14</div>
+</div>
+</div>
+<div class="glass-card p-md flex items-center gap-md">
+<div class="w-12 h-12 rounded bg-primary/10 border border-primary/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">speed</span>
+</div>
+<div>
+<div class="text-xs text-outline font-label-caps">Avg Scanning Latency</div>
+<div class="text-2xl font-headline-md text-primary">12ms</div>
+</div>
+</div>
+<div class="glass-card p-md flex items-center gap-md">
+<div class="w-12 h-12 rounded bg-outline/10 border border-outline/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-outline">database</span>
+</div>
+<div>
+<div class="text-xs text-outline font-label-caps">Database Sync</div>
+<div class="text-2xl font-headline-md text-on-surface">99.8%</div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+<!-- Left Column: Detection Controls -->
+<div class="lg:col-span-1 space-y-gutter">
+<div class="glass-card p-md overflow-hidden">
+<div class="flex justify-between items-center mb-md">
+<h2 class="font-headline-sm text-primary text-sm uppercase tracking-wider">Detection Source</h2>
+<div class="flex bg-surface-container rounded-lg p-1">
+<button class="px-3 py-1 text-[10px] font-label-caps rounded-md bg-primary-container text-surface transition-all">WEBCAM</button>
+<button class="px-3 py-1 text-[10px] font-label-caps text-outline hover:text-on-surface transition-all">UPLOAD</button>
+</div>
+</div>
+<div class="scanner-hud aspect-video bg-black rounded border border-outline-variant flex items-center justify-center relative">
+<div class="scanner-line"></div>
+<img alt="Live Detection Stream" class="w-full h-full object-cover opacity-60" data-alt="A highly detailed close-up shot of a modern car's license plate as seen through a digital surveillance interface. The scene is dark and atmospheric, with green digital targeting brackets and data readouts overlaying the video feed. A thin cyan scanning line moves vertically across the screen, simulating an active artificial intelligence detection process in a futuristic high-tech security environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC2YIeaJuQhFovnD6gU-tZNObHKv8Xaafm1IO6ILrxiXw2yOSbCK6v5YvkKdWPf7x-zKBpUbmaiotT5jb3Ek5HcGzDP2wPR8DAwMz4Oly-hY1h5Xv0o5iypvUkyi_R8KKHvIbjcO8mh2nMytdjQdrFpy7l9J_ziIQYPlZLgVsmj0li_pyY7yO7uoczQZKI8YY1SKcfxAQkVW6JMJ9MGm-UBRwdc3PSZyD-gjeH0F-N1fvVIC79QrvX7JjJM_XSSj8ypvN5Ch-QDIzqw"/>
+<!-- HUD Elements -->
+<div class="absolute inset-4 border-2 border-primary-container/30 rounded flex items-center justify-center pointer-events-none">
+<div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-primary-container"></div>
+<div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-primary-container"></div>
+<div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-primary-container"></div>
+<div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-primary-container"></div>
+<div class="w-12 h-12 border border-primary-container/40 rounded-full flex items-center justify-center radar-pulse">
+<div class="w-2 h-2 bg-primary-container rounded-full animate-ping"></div>
+</div>
+</div>
+<div class="absolute bottom-2 left-2 flex items-center gap-2">
+<div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+<span class="text-[10px] font-data-mono text-white tracking-widest bg-black/50 px-2 py-0.5 rounded">LIVE_STREAM_01 // 30 FPS</span>
+</div>
+</div>
+<div class="mt-md">
+<label class="text-[10px] font-label-caps text-outline mb-1 block">MANUAL OVERRIDE SEARCH</label>
+<div class="relative">
+<input class="w-full bg-surface-container border border-outline-variant text-primary font-plate-id text-sm px-4 py-3 rounded focus:border-primary-container focus:ring-0 placeholder:text-outline-variant transition-all" placeholder="ENTER PLATE NUMBER..." type="text"/>
+<button class="absolute right-2 top-1/2 -translate-y-1/2 material-symbols-outlined text-primary-container">search</button>
+</div>
+</div>
+</div>
+<div class="glass-card p-md">
+<h2 class="font-headline-sm text-primary text-sm uppercase mb-md tracking-wider">Recent Detections</h2>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-2 border-b border-outline-variant/30 hover:bg-surface-bright/20 transition-all group">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded overflow-hidden">
+<img alt="Vehicle Crop" class="w-full h-full object-cover" data-alt="A macro detail shot of a black luxury car's front grille and license plate, captured with high-contrast cinematic lighting in a dark urban environment. The image is clean and minimalist, focusing on the mechanical textures and the reflective surface of the car. It is styled to look like a frame from a surveillance database, maintaining a cyber-minimalist aesthetic with deep blacks and sharp highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTtLLqAFMR-JQRp95lXiyecVlmG6Gn2ACuIXupyUe6Hb8nAgklpXSY59zD_ed1C6CFkRuxr511ePtfAVwxGHQ_9HZTKiq_lUEFSSYmM7aU0iy7Hf0cWmJKYLSntDoi5ptwXq2o0Gxhn36nCBGhWSSxvDH9NQ8XvJrUz2KvWH6lXuuGqPQzVlLxuhCAZK-HNv6ZnfImWdT-a3XRfOAeZv1WgPHYjzLOQUeMzrXxr42YHKUhNRdk3Yt0nLmSrohm9C4oLkQs8UKtsHww"/>
+</div>
+<div>
+<div class="font-plate-id text-xs text-on-surface">KA01XY1234</div>
+<div class="text-[10px] text-outline">Black Sedan • 12:45:02</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors cursor-pointer">visibility</span>
+</div>
+<div class="flex items-center justify-between p-2 border-b border-outline-variant/30 hover:bg-surface-bright/20 transition-all group">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded overflow-hidden">
+<img alt="Vehicle Crop" class="w-full h-full object-cover" data-alt="A tight crop of a blue sports car moving through a city street at night. The shot focuses on the rear license plate which is illuminated by a digital frame overlay. The lighting is moody with neon blue reflections bouncing off the car's body. The visual style is clinical and technical, presented as a security camera capture with high resolution and precise detailing." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDEDMUwDkd6A-h90VjZryT2-YrHCdoO5Ymy24SVzQnojNwf4BpOV5bx-jKq-kH55nM1V7LOE7tHbYNc8cdUcXrGuiMZkRHuaZZbHsM5yLD2q2Z2m8jEu1nuzkBVJR-Q-b2ZcQ-wD3slbLueVzlDM3iiJqQcTVI-iFfw--j4y73g2Gu9iMeLBWfjGYMOStf3t4kPxFqi8BVe0Rxht1mKqbCHM6fJq8FQ7EF_plPfUSQ1gmvMPk8EqWeX0TzduTgVuiL7vMRIsXsrW4S8"/>
+</div>
+<div>
+<div class="font-plate-id text-xs text-on-surface">MH12AB9988</div>
+<div class="text-[10px] text-outline">Blue Coupe • 12:42:15</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors cursor-pointer">visibility</span>
+</div>
+<div class="flex items-center justify-between p-2 hover:bg-surface-bright/20 transition-all group">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded overflow-hidden">
+<img alt="Vehicle Crop" class="w-full h-full object-cover" data-alt="A focused high-angle surveillance shot of a white SUV's license plate. The lighting is stark and technical, highlighting the embossed numbers on the plate. The overall aesthetic is dark and cyber-minimalist, with the vehicle appearing as a semi-transparent data point in a sophisticated digital tracking system. The mood is clinical and authoritative." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCQWv7ns1ga0GDDuRUtFAN4Zh2mYRYDlLcXMDQx4uIs820v63XbYFKw_RLfpLWSkC5vKF70Zi_aogO-iSRAQFzCaoCAofBxANfNejHmQ-1K7bRVhMbTt0YDU1lUanIW2s64ggeiCpiw5gprtjZQM20_ANTJXEVtXyj3NV-vDL8JZtkq1BDuOx6ky9bP1znrFdHhnNnJXUuW_32nyPmN2GqInJVYVA6uAsWH24MFHjT8jpQ8nXc6QzkSP2JlaXzdTfFt5rT7G8lO1pg"/>
+</div>
+<div>
+<div class="font-plate-id text-xs text-error">KA01XY9999</div>
+<div class="text-[10px] text-outline">White SUV • 12:40:01</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-error cursor-pointer">warning</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Results & Analysis -->
+<div class="lg:col-span-2 space-y-gutter">
+<!-- Result Panel -->
+<div class="glass-card p-lg min-h-[400px] flex flex-col" id="result-panel">
+<div class="flex-1 flex flex-col items-center justify-center opacity-50 space-y-md" id="idle-state">
+<div class="w-24 h-24 border border-outline-variant rounded-full flex items-center justify-center animate-pulse">
+<span class="material-symbols-outlined text-5xl text-primary-container">radar</span>
+</div>
+<p class="font-label-caps text-xs tracking-widest">AWAITING SYSTEM SCAN OR MANUAL INPUT...</p>
+</div>
+<div class="hidden animate-in fade-in slide-in-from-bottom-4 duration-700" id="search-state">
+<div class="flex flex-col md:flex-row justify-between items-start gap-lg mb-lg">
+<div class="space-y-4">
+<div class="inline-flex flex-col">
+<span class="text-[10px] font-label-caps text-outline mb-1">IDENTIFIED PLATE</span>
+<div class="bg-white px-6 py-2 border-4 border-black rounded shadow-lg">
+<span class="font-plate-id text-black text-3xl">KA01 XY 9999</span>
+</div>
+</div>
+<div class="bg-error/20 border border-error/40 px-3 py-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-error text-sm">warning</span>
+<span class="text-error font-label-caps text-xs">FLAGGED: STOLEN VEHICLE REPORT #49122</span>
+</div>
+</div>
+<div class="flex-1 w-full md:w-auto">
+<div class="grid grid-cols-2 gap-4">
+<div class="p-3 bg-surface-container/50 border border-outline-variant">
+<div class="text-[10px] font-label-caps text-outline">OWNER</div>
+<div class="text-sm font-headline-sm text-primary">VIKRAM SHARMA</div>
+</div>
+<div class="p-3 bg-surface-container/50 border border-outline-variant">
+<div class="text-[10px] font-label-caps text-outline">VEHICLE</div>
+<div class="text-sm font-headline-sm text-primary">TOYOTA FORTUNER</div>
+</div>
+<div class="p-3 bg-surface-container/50 border border-outline-variant">
+<div class="text-[10px] font-label-caps text-outline">STATUS</div>
+<div class="text-sm font-headline-sm text-error">CRIMINAL INVESTIGATION</div>
+</div>
+<div class="p-3 bg-surface-container/50 border border-outline-variant">
+<div class="text-[10px] font-label-caps text-outline">LAST SEEN</div>
+<div class="text-sm font-headline-sm text-primary">MG ROAD (12:40 PM)</div>
+</div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<div class="relative h-[250px] bg-surface-container rounded overflow-hidden border border-outline-variant">
+<div class="absolute inset-0 bg-[url('https://api.placeholder.com/600/400?text=Map')] opacity-30 grayscale invert" data-location="Bangalore" style=""></div>
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="relative">
+<div class="w-48 h-48 border border-primary-container/30 rounded-full radar-pulse absolute -inset-0 m-auto"></div>
+<div class="w-32 h-32 border border-primary-container/50 rounded-full radar-pulse absolute -inset-0 m-auto" style="animation-delay: 0.5s"></div>
+<div class="w-4 h-4 bg-error rounded-full relative z-10 animate-ping"></div>
+<div class="w-4 h-4 bg-error rounded-full relative z-10 -mt-4"></div>
+</div>
+</div>
+<div class="absolute top-2 left-2 bg-black/70 px-2 py-1 border border-primary-container/30 rounded">
+<span class="text-[10px] font-data-mono text-primary-container">GPS: 12.9716° N, 77.5946° E</span>
+</div>
+</div>
+<div class="space-y-md">
+<div class="flex border-b border-outline-variant overflow-x-auto">
+<button class="px-3 py-2 text-[10px] font-label-caps tab-active">GRAY</button>
+<button class="px-3 py-2 text-[10px] font-label-caps text-outline hover:text-primary">BLUR</button>
+<button class="px-3 py-2 text-[10px] font-label-caps text-outline hover:text-primary">CANNY</button>
+<button class="px-3 py-2 text-[10px] font-label-caps text-outline hover:text-primary">CROP</button>
+<button class="px-3 py-2 text-[10px] font-label-caps text-outline hover:text-primary">RAW</button>
+</div>
+<div class="aspect-video bg-black border border-outline-variant relative overflow-hidden group">
+<img alt="CV View" class="w-full h-full object-cover grayscale opacity-80 group-hover:opacity-100 transition-opacity" data-alt="A high-contrast black and white digital scan of a vehicle in a security database. The image is processed to highlight edges and technical details, simulating a computer vision algorithm's output. The background is a stark matte black, and the vehicle appears as a luminescent wireframe or highly detailed gray-scale silhouette. The overall aesthetic is ultra-modern, clinical, and data-driven." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCw64bjXcT6v34_Kc9OyR_saHMkkZsjnmYoReUPViiRUn1-4J4TW0BMe2sBx12122oZKilqU-A9VOawdsy4ZYKt-MWN2eQQgowWIrVoWfWq-Oz_RYzP-wjRvZUoiS61XZMx6kchd_vhB0ESB1TPbi2pOiVsHPDqolEf5q_swbd3YbH8y5xcUXG9cGw-DN9yW1wEtZVVkQLL3KZ5rbJ63GRDeU-IXl52mPDhnhTwIfqu6Kw0b0kLWKCNIqk3uRPWBRKcdPYG41cdcgAo"/>
+<div class="absolute top-2 right-2 flex gap-1">
+<div class="w-1.5 h-1.5 bg-primary-container rounded-full"></div>
+<div class="w-1.5 h-1.5 bg-primary-container/50 rounded-full"></div>
+<div class="w-1.5 h-1.5 bg-primary-container/30 rounded-full"></div>
+</div>
+<div class="absolute bottom-2 left-2 right-2 bg-black/60 p-2 text-[10px] font-data-mono text-primary-container">
+                                        STAGE: GAUSSIAN_BLUR + SOBEL_EDGE_DETECTION // KERNEL_SIZE: 5x5
+                                    </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Intelligence Drawer / Analytics -->
+<div class="glass-card p-md">
+<div class="flex justify-between items-center mb-md">
+<h2 class="font-headline-sm text-primary text-sm uppercase tracking-wider">System Analytics</h2>
+<button class="material-symbols-outlined text-outline" id="toggle-drawer">expand_more</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 transition-all duration-500" id="analytics-content">
+<div class="h-[180px] relative">
+<canvas id="typeChart"></canvas>
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="text-center">
+<div class="text-[10px] font-label-caps text-outline">TRAFFIC</div>
+<div class="text-lg font-headline-md text-primary">82%</div>
+</div>
+</div>
+</div>
+<div class="h-[180px]">
+<canvas id="activityChart"></canvas>
+</div>
+<div class="flex flex-col justify-center space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-label-caps text-outline">THREAT ACCURACY</span>
+<span class="text-xs font-data-mono text-primary-container">99.4%</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full w-[99.4%] shadow-[0_0_10px_#00f0ff]"></div>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-label-caps text-outline">DB SYNC RATE</span>
+<span class="text-xs font-data-mono text-primary-container">1.2GB/S</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[85%] shadow-[0_0_10px_#dbfcff]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Mobile Nav (Only visible on mobile) -->
+<nav class="fixed bottom-0 w-full z-50 bg-surface/90 backdrop-blur-xl border-t border-outline-variant md:hidden grid grid-cols-4 py-2">
+<button class="flex flex-col items-center gap-1 text-primary-container">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[8px] font-label-caps">HOME</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-outline">
+<span class="material-symbols-outlined">radar</span>
+<span class="text-[8px] font-label-caps">LIVE</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-outline">
+<span class="material-symbols-outlined">database</span>
+<span class="text-[8px] font-label-caps">DATA</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-outline">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[8px] font-label-caps">SYSTEM</span>
+</button>
+</nav>
+<script>
+        // Simulation for Search state transition
+        document.addEventListener('DOMContentLoaded', () => {
+            const idleState = document.getElementById('idle-state');
+            const searchState = document.getElementById('search-state');
+            
+            // Auto-trigger "detection" for demonstration after 2 seconds
+            setTimeout(() => {
+                idleState.classList.add('hidden');
+                searchState.classList.remove('hidden');
+            }, 2500);
+
+            // Collapsible Drawer
+            const toggleBtn = document.getElementById('toggle-drawer');
+            const content = document.getElementById('analytics-content');
+            let isOpen = true;
+
+            toggleBtn.addEventListener('click', () => {
+                isOpen = !isOpen;
+                if (isOpen) {
+                    content.classList.remove('hidden');
+                    toggleBtn.innerHTML = 'expand_more';
+                } else {
+                    content.classList.add('hidden');
+                    toggleBtn.innerHTML = 'expand_less';
+                }
+            });
+
+            // Charts
+            const ctx1 = document.getElementById('typeChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Sedan', 'SUV', 'Truck', 'Bike'],
+                    datasets: [{
+                        data: [45, 25, 20, 10],
+                        backgroundColor: ['#00f0ff', '#dbfcff', '#424655', '#ffb4ab'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    cutout: '80%',
+                    plugins: { legend: { display: false } },
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            const ctx2 = document.getElementById('activityChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['08:00', '10:00', '12:00', '14:00', '16:00'],
+                    datasets: [{
+                        label: 'Detections',
+                        data: [120, 190, 300, 250, 210],
+                        backgroundColor: '#00f0ff',
+                        borderRadius: 2
+                    }]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: true, grid: { display: false }, ticks: { color: '#849495', font: { size: 10 } } },
+                        y: { display: false }
+                    },
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        });
+    </script>
+</body></html>

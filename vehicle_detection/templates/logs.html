@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search Logs – VIDS</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">🚗</span>
+    <span class="brand-text">VIDS <span class="brand-sub">Vehicle Info Detection System</span></span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/">Detection</a></li>
+    <li><a href="/database">Database</a></li>
+    <li><a href="/logs" class="active">Search Logs</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <h1>Search Logs</h1>
+  <span class="record-count">Last 50 queries</span>
+</div>
+
+<div class="table-container">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Plate Number</th>
+        <th>Search Time</th>
+        <th>Result</th>
+        <th>Image</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td class="mono">{{ log.plate_number or '—' }}</td>
+        <td>{{ log.search_time }}</td>
+        <td>
+          {% if log.found %}
+          <span class="badge-status active">Found ✓</span>
+          {% else %}
+          <span class="badge-status stolen">Not Found ✗</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if log.image_path %}
+          <a href="/{{ log.image_path }}" target="_blank" class="img-link">View</a>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not logs %}
+      <tr><td colspan="5" class="empty-row">No search logs yet.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicle Information Detection System</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<!-- Dynamic Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Interactive Leaflet.js Mapping CDN -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">🚗</span>
+    <span class="brand-text">VIDS <span class="brand-sub">Vehicle Info Detection System</span></span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/" class="active">Detection</a></li>
+    <li><a href="/database">Database</a></li>
+    <li><a href="/logs">Search Logs</a></li>
+  </ul>
+</nav>
+
+<div class="alert-ticker-container">
+  <div class="ticker-label">🚨 LOGS / EMERGENCY TICKER</div>
+  <div class="ticker-wrap">
+    <div class="ticker-content" id="tickerContent">
+      <span class="ticker-item">🔴 STOLEN ALERT: KA01XY9999 (Black Sedan) detected bypassing Toll Gate 3 at 10:04 AM. Local authorities dispatched.</span>
+      <span class="ticker-item">🟢 SECURE: System database fully synchronized with 20 registered owner profiles.</span>
+      <span class="ticker-item">🔵 SYSTEM: PyTesseract OCR engine successfully initialized and online.</span>
+      <span class="ticker-item">🟡 SECURITY: Automated license plate recognition scanner is active.</span>
+    </div>
+  </div>
+</div>
+
+<div class="hero-bar">
+  <div class="stats-strip">
+    <div class="stat-item"><span class="stat-val">{{ stats.total }}</span><span class="stat-lbl">Registered</span></div>
+    <div class="stat-sep">|</div>
+    <div class="stat-item"><span class="stat-val green">{{ stats.active }}</span><span class="stat-lbl">Active</span></div>
+    <div class="stat-sep">|</div>
+    <div class="stat-item"><span class="stat-val red">{{ stats.stolen }}</span><span class="stat-lbl">Stolen</span></div>
+    <div class="stat-sep">|</div>
+    <div class="stat-item"><span class="stat-val amber">{{ stats.searches }}</span><span class="stat-lbl">Searches</span></div>
+  </div>
+</div>
+
+<main class="main-content">
+
+  <!-- LEFT: Upload & Manual Search -->
+  <div class="left-panel">
+
+    <section class="card upload-card">
+      <div class="card-header">
+        <span class="card-icon">📷</span>
+        <h2>Image Detection</h2>
+        <div class="mode-toggles">
+          <button class="btn-toggle active" id="toggleUpload">File Upload</button>
+          <button class="btn-toggle" id="toggleWebcam">Live Webcam</button>
+        </div>
+      </div>
+      
+      <!-- Upload Drop Zone -->
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-icon">⬆</div>
+        <p>Drag & Drop vehicle image here</p>
+        <p class="drop-sub">or click to browse</p>
+        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.bmp" hidden>
+      </div>
+      <div id="previewBox" class="preview-box hidden">
+        <img id="previewImg" src="" alt="Preview">
+        <button class="btn-clear" id="clearBtn">✕ Clear</button>
+      </div>
+
+      <!-- Live Webcam Viewfinder -->
+      <div id="webcamZone" class="webcam-zone hidden">
+        <div class="viewfinder-box">
+          <video id="webcamVideo" autoplay playsinline muted></video>
+          <div class="viewfinder-brackets"></div>
+          <div class="viewfinder-status">STREAM ACTIVE</div>
+        </div>
+        <button class="btn-primary shutter-btn" id="shutterBtn">
+          <span class="shutter-icon">📸</span> Capture & Scan
+        </button>
+      </div>
+      
+      <button class="btn-primary" id="detectBtn" disabled>
+        <span class="btn-icon">🔍</span> Detect Number Plate
+      </button>
+    </section>
+
+    <section class="card search-card">
+      <div class="card-header">
+        <span class="card-icon">🔎</span>
+        <h2>Manual Search</h2>
+        <span class="badge secondary">Direct Lookup</span>
+      </div>
+      <div class="search-row">
+        <input type="text" id="manualInput" placeholder="e.g. KA01AB1234" maxlength="12" class="plate-input">
+        <button class="btn-primary slim" id="manualSearchBtn">Search</button>
+      </div>
+      <p class="hint">Enter the registration number directly to look up vehicle details.</p>
+    </section>
+
+  </div>
+
+  <!-- RIGHT: Results -->
+  <div class="right-panel">
+    <div id="resultBox" class="result-box">
+      <div class="result-placeholder">
+        <div class="placeholder-icon">🚘</div>
+        <p>Detection results will appear here</p>
+        <p class="placeholder-sub">Upload an image or search by plate number</p>
+      </div>
+  </div>
+
+  <!-- Analytics Drawer Section -->
+  <section class="card analytics-card" id="analyticsCard">
+    <div class="card-header">
+      <span class="card-icon">📊</span>
+      <h2>System Command Center & Analytics</h2>
+      <span class="badge secondary">Real-Time Database Metrics</span>
+    </div>
+    <div class="analytics-grid">
+      <div class="chart-container">
+        <h3>Vehicle Type Distribution</h3>
+        <div class="chart-canvas-wrap">
+          <canvas id="typeChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-container">
+        <h3>Vehicle Status Distribution</h3>
+        <div class="chart-canvas-wrap">
+          <canvas id="statusChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-container">
+        <h3>Historic Query Load</h3>
+        <div class="chart-canvas-wrap">
+          <canvas id="historyChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Loading Overlay -->
+<div class="overlay hidden" id="loadingOverlay">
+  <div class="spinner-wrap">
+    <div class="spinner"></div>
+    <p>Processing image…</p>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

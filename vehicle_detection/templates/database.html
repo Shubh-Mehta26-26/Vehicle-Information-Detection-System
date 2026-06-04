@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicle Database – VIDS</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">🚗</span>
+    <span class="brand-text">VIDS <span class="brand-sub">Vehicle Info Detection System</span></span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/">Detection</a></li>
+    <li><a href="/database" class="active">Database</a></li>
+    <li><a href="/logs">Search Logs</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <h1>Vehicle Database</h1>
+  <button class="btn-primary slim" id="openAddModal">+ Add Vehicle</button>
+</div>
+
+<div class="table-container">
+  <div class="table-toolbar">
+    <input type="text" id="tableSearch" placeholder="🔍 Filter by plate / owner…" class="table-filter">
+    <span class="record-count">{{ vehicles|length }} records</span>
+  </div>
+  <table class="data-table" id="vehicleTable">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Plate Number</th>
+        <th>Owner</th>
+        <th>Type</th>
+        <th>Model</th>
+        <th>Color</th>
+        <th>Reg. Date</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in vehicles %}
+      <tr data-id="{{ v.id }}">
+        <td>{{ loop.index }}</td>
+        <td class="mono plate-cell">{{ v.registration_number }}</td>
+        <td>{{ v.owner_name }}</td>
+        <td>{{ v.vehicle_type }}</td>
+        <td>{{ v.vehicle_model }}</td>
+        <td>{{ v.vehicle_color }}</td>
+        <td>{{ v.registration_date }}</td>
+        <td><span class="badge-status {{ 'stolen' if v.status == 'Stolen' else 'active' }}">{{ v.status }}</span></td>
+        <td><button class="btn-delete" onclick="deleteVehicle({{ v.id }}, this)">🗑</button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Add Vehicle Modal -->
+<div class="modal-overlay hidden" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add New Vehicle</h3>
+      <button class="modal-close" id="closeModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Registration Number *</label>
+          <input type="text" id="f_reg" placeholder="KA01AB1234" class="plate-input" style="text-transform:uppercase">
+        </div>
+        <div class="form-group">
+          <label>Owner Name *</label>
+          <input type="text" id="f_owner" placeholder="Full name">
+        </div>
+        <div class="form-group">
+          <label>Vehicle Type *</label>
+          <select id="f_type">
+            <option>Car</option><option>Bike</option><option>SUV</option>
+            <option>Truck</option><option>Bus</option><option>Auto</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Vehicle Model</label>
+          <input type="text" id="f_model" placeholder="e.g. Maruti Swift">
+        </div>
+        <div class="form-group">
+          <label>Color</label>
+          <input type="text" id="f_color" placeholder="e.g. White">
+        </div>
+        <div class="form-group">
+          <label>Registration Date</label>
+          <input type="date" id="f_date">
+        </div>
+        <div class="form-group full">
+          <label>Address</label>
+          <input type="text" id="f_address" placeholder="City, State">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" id="f_phone" placeholder="10-digit number">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f_status">
+            <option>Active</option><option>Stolen</option><option>Expired</option>
+          </select>
+        </div>
+      </div>
+      <div id="addError" class="error-msg hidden"></div>
+      <button class="btn-primary" id="submitAdd">Save Vehicle</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Filter table
+document.getElementById('tableSearch').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('#vehicleTable tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+
+// Add modal
+document.getElementById('openAddModal').onclick = () => document.getElementById('addModal').classList.remove('hidden');
+document.getElementById('closeModal').onclick = () => document.getElementById('addModal').classList.add('hidden');
+
+document.getElementById('submitAdd').onclick = async () => {
+  const data = {
+    registration_number: document.getElementById('f_reg').value.trim(),
+    owner_name: document.getElementById('f_owner').value.trim(),
+    vehicle_type: document.getElementById('f_type').value,
+    vehicle_model: document.getElementById('f_model').value.trim(),
+    vehicle_color: document.getElementById('f_color').value.trim(),
+    registration_date: document.getElementById('f_date').value,
+    address: document.getElementById('f_address').value.trim(),
+    phone: document.getElementById('f_phone').value.trim(),
+    status: document.getElementById('f_status').value,
+  };
+  if (!data.registration_number || !data.owner_name) {
+    document.getElementById('addError').textContent = 'Registration number and owner name are required.';
+    document.getElementById('addError').classList.remove('hidden');
+    return;
+  }
+  const res = await fetch('/add_vehicle', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+  const json = await res.json();
+  if (json.success) { location.reload(); }
+  else {
+    document.getElementById('addError').textContent = json.error;
+    document.getElementById('addError').classList.remove('hidden');
+  }
+};
+
+async function deleteVehicle(id, btn) {
+  if (!confirm('Delete this vehicle record?')) return;
+  const res = await fetch('/delete_vehicle/' + id, { method: 'DELETE' });
+  const json = await res.json();
+  if (json.success) btn.closest('tr').remove();
+}
+</script>
+</body>
+</html>

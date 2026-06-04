@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>System Logs | VIDS SECURITY RADAR</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;family=Hanken+Grotesk:wght@400;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "tertiary-fixed-dim": "#ffb3ad",
+                      "surface-container-low": "#161c22",
+                      "secondary-fixed": "#dfe1f4",
+                      "on-tertiary-fixed": "#410004",
+                      "on-primary-container": "#006970",
+                      "background": "#0e141a",
+                      "outline-variant": "#3b494b",
+                      "inverse-on-surface": "#2b3137",
+                      "surface-container": "#1a2026",
+                      "tertiary-container": "#ffcec9",
+                      "on-surface": "#dde3eb",
+                      "on-primary-fixed-variant": "#004f54",
+                      "inverse-primary": "#006970",
+                      "primary": "#dbfcff",
+                      "surface-dim": "#0e141a",
+                      "on-surface-variant": "#b9cacb",
+                      "on-tertiary-container": "#be0c1e",
+                      "on-secondary-fixed": "#171b28",
+                      "error-container": "#93000a",
+                      "surface-container-lowest": "#080f14",
+                      "on-error-container": "#ffdad6",
+                      "on-primary": "#00363a",
+                      "error": "#ffb4ab",
+                      "secondary-container": "#424655",
+                      "outline": "#849495",
+                      "on-secondary-container": "#b1b4c6",
+                      "secondary-fixed-dim": "#c3c6d8",
+                      "primary-fixed-dim": "#00dbe9",
+                      "on-error": "#690005",
+                      "on-tertiary-fixed-variant": "#930012",
+                      "tertiary-fixed": "#ffdad7",
+                      "surface-bright": "#333a40",
+                      "primary-container": "#00f0ff",
+                      "surface": "#0e141a",
+                      "surface-container-highest": "#2f353c",
+                      "surface-variant": "#2f353c",
+                      "tertiary": "#fff3f2",
+                      "primary-fixed": "#7df4ff",
+                      "on-background": "#dde3eb",
+                      "inverse-surface": "#dde3eb",
+                      "secondary": "#c3c6d8",
+                      "on-secondary-fixed-variant": "#424655",
+                      "surface-container-high": "#242b31",
+                      "surface-tint": "#00dbe9",
+                      "on-tertiary": "#680009",
+                      "on-secondary": "#2c303e",
+                      "on-primary-fixed": "#002022"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "sm": "8px",
+                      "gutter": "20px",
+                      "margin-desktop": "32px",
+                      "xs": "4px",
+                      "xl": "40px",
+                      "md": "16px",
+                      "unit": "4px",
+                      "lg": "24px",
+                      "margin-mobile": "16px"
+              },
+              "fontFamily": {
+                      "display-lg": ["Sora"],
+                      "body-md": ["Hanken Grotesk"],
+                      "headline-md": ["Sora"],
+                      "label-caps": ["JetBrains Mono"],
+                      "data-mono": ["JetBrains Mono"],
+                      "body-lg": ["Hanken Grotesk"],
+                      "headline-sm": ["Sora"],
+                      "plate-id": ["JetBrains Mono"]
+              },
+              "fontSize": {
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "label-caps": ["12px", {"lineHeight": "16px", "fontWeight": "700"}],
+                      "data-mono": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "plate-id": ["20px", {"lineHeight": "24px", "letterSpacing": "0.1em", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        .terminal-glow {
+            box-shadow: inset 0 0 20px rgba(0, 240, 255, 0.05);
+        }
+        .scanline {
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 240, 255, 0.02) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0e141a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b494b;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00dbe9;
+        }
+        .animate-pulse-cyan {
+            animation: pulse-cyan 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-cyan {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md overflow-hidden">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/70 backdrop-blur-xl border-b border-outline-variant shadow-[0px_0px_15px_rgba(0,240,255,0.15)] flex justify-between items-center px-lg py-md w-full">
+<div class="flex items-center gap-md">
+<span class="font-plate-id text-plate-id text-primary tracking-widest uppercase">VIDS // SECURITY RADAR</span>
+</div>
+<div class="flex items-center gap-md">
+<button class="text-on-surface-variant hover:text-primary-fixed-dim transition-colors duration-300 active:scale-95">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary-fixed-dim transition-colors duration-300 active:scale-95">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary-fixed-dim transition-colors duration-300 active:scale-95">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-64 z-40 bg-surface-container/80 backdrop-blur-md border-r border-outline-variant flex flex-col h-full pt-24 pb-lg hidden md:flex">
+<div class="px-md mb-xl">
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-full bg-primary-container/20 border border-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">security</span>
+</div>
+<div>
+<div class="font-label-caps text-label-caps text-primary uppercase">OPERATOR_01</div>
+<div class="text-[10px] text-outline uppercase tracking-widest">Terminal Active</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-xs px-sm">
+<a class="flex items-center gap-md px-md py-sm text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-label-caps uppercase group" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-label-caps uppercase group" href="#">
+<span class="material-symbols-outlined">radar</span>
+                Live Tracking
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-label-caps uppercase group" href="#">
+<span class="material-symbols-outlined">license</span>
+                Plate Database
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-label-caps uppercase group" href="#">
+<span class="material-symbols-outlined">analytics</span>
+                Analytics
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-primary border-r-4 border-primary bg-primary/10 transition-all font-label-caps text-label-caps uppercase group" href="#">
+<span class="material-symbols-outlined">terminal</span>
+                System Logs
+            </a>
+</nav>
+<div class="px-sm space-y-xs pt-md border-t border-outline-variant/30">
+<a class="flex items-center gap-md px-md py-sm text-outline hover:text-on-surface transition-all font-label-caps text-label-caps uppercase" href="#">
+<span class="material-symbols-outlined">help</span>
+                Support
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-outline hover:text-on-surface transition-all font-label-caps text-label-caps uppercase" href="#">
+<span class="material-symbols-outlined">logout</span>
+                Logout
+            </a>
+<button class="w-full mt-md bg-on-tertiary-container/20 border border-on-tertiary-container text-on-tertiary-container font-label-caps text-[10px] py-md tracking-tighter hover:bg-on-tertiary-container hover:text-white transition-all">
+                EMERGENCY LOCKDOWN
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 pt-24 h-screen flex flex-col overflow-hidden">
+<div class="flex-1 flex overflow-hidden p-md gap-md">
+<!-- Terminal Section -->
+<section class="flex-1 flex flex-col bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden relative">
+<div class="scanline absolute inset-0 z-10 opacity-50"></div>
+<!-- Terminal Header -->
+<div class="flex justify-between items-center px-lg py-sm bg-surface-container-low border-b border-outline-variant z-20">
+<div class="flex items-center gap-md">
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim animate-pulse"></span>
+<h2 class="font-data-mono text-data-mono text-primary uppercase tracking-widest">Live_System_Output.sh</h2>
+</div>
+<div class="flex items-center gap-md">
+<button class="text-label-caps font-label-caps px-md py-1 border border-outline-variant hover:border-primary hover:text-primary transition-all active:scale-95 uppercase" id="clearLogs">
+                            Clear Logs
+                        </button>
+<button class="bg-primary-container text-on-primary px-md py-1 font-label-caps text-label-caps hover:bg-primary-fixed transition-all active:scale-95 uppercase">
+                            Download Debug Bundle
+                        </button>
+</div>
+</div>
+<!-- Terminal Content -->
+<div class="flex-1 p-lg font-data-mono text-data-mono overflow-y-auto terminal-glow z-20 space-y-1" id="terminal-window">
+<div class="text-outline-variant mb-4">-- [Initializing Secure Kernel v4.2.0-stable] --</div>
+<div class="flex gap-4"><span class="text-outline-variant">14:22:01.03</span> <span class="text-primary-fixed-dim">[INFO]</span> <span class="text-on-surface-variant">Auth module successfully handshake with Gateway_09.</span></div>
+<div class="flex gap-4"><span class="text-outline-variant">14:22:01.12</span> <span class="text-primary-fixed-dim">[INFO]</span> <span class="text-on-surface-variant">OCR Engine thread #4 started monitoring Cam_Intersection_A2.</span></div>
+<div class="flex gap-4"><span class="text-outline-variant">14:22:03.45</span> <span class="text-on-tertiary-container">[ERROR]</span> <span class="text-on-tertiary-container font-bold">Failed to sync packet ID: 88219. Retrying connection...</span></div>
+<div class="flex gap-4"><span class="text-outline-variant">14:22:04.22</span> <span class="text-tertiary-fixed-dim">[WARN]</span> <span class="text-tertiary-fixed-dim">Database Sync high latency detected on primary shard. (124ms)</span></div>
+<div class="flex gap-4"><span class="text-outline-variant">14:22:05.10</span> <span class="text-primary-fixed-dim">[INFO]</span> <span class="text-on-surface-variant">Plate extraction: [CAL-49293] confidence level 0.98.</span></div>
+<div class="flex gap-4"><span class="text-outline-variant">14:22:06.01</span> <span class="text-primary-fixed-dim">[INFO]</span> <span class="text-on-surface-variant">API Gateway heartbeat: 200 OK.</span></div>
+<!-- Dynamic logs will be injected here -->
+</div>
+<!-- Log Toggles Footer -->
+<div class="px-lg py-md bg-surface-container border-t border-outline-variant z-20 flex gap-xl overflow-x-auto">
+<label class="flex items-center gap-sm cursor-pointer group">
+<div class="relative inline-flex items-center">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4 bg-outline-variant rounded-full peer peer-checked:bg-primary transition-all"></div>
+<div class="absolute left-1 top-1 w-2 h-2 bg-white rounded-full peer-checked:translate-x-4 transition-transform"></div>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant group-hover:text-primary transition-colors uppercase">OCR Engine</span>
+</label>
+<label class="flex items-center gap-sm cursor-pointer group">
+<div class="relative inline-flex items-center">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4 bg-outline-variant rounded-full peer peer-checked:bg-primary transition-all"></div>
+<div class="absolute left-1 top-1 w-2 h-2 bg-white rounded-full peer-checked:translate-x-4 transition-transform"></div>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant group-hover:text-primary transition-colors uppercase">Database Sync</span>
+</label>
+<label class="flex items-center gap-sm cursor-pointer group">
+<div class="relative inline-flex items-center">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4 bg-outline-variant rounded-full peer peer-checked:bg-primary transition-all"></div>
+<div class="absolute left-1 top-1 w-2 h-2 bg-white rounded-full peer-checked:translate-x-4 transition-transform"></div>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant group-hover:text-primary transition-colors uppercase">API Gateway</span>
+</label>
+</div>
+</section>
+<!-- Sidebar Stats Section -->
+<aside class="w-80 flex flex-col gap-md">
+<!-- System Health -->
+<div class="bg-surface-container border border-outline-variant rounded-lg p-lg shadow-[-10px_0px_30px_rgba(0,0,0,0.5)]">
+<div class="flex items-center gap-sm mb-lg">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">settings_heart</span>
+<h3 class="font-headline-sm text-headline-sm text-primary uppercase tracking-tight">System Health</h3>
+</div>
+<div class="space-y-xl">
+<!-- CPU Load -->
+<div class="space-y-sm">
+<div class="flex justify-between text-label-caps font-label-caps">
+<span class="text-on-surface-variant uppercase">CPU Core Cluster</span>
+<span class="text-primary-fixed-dim">42%</span>
+</div>
+<div class="h-1 bg-surface-container-highest w-full rounded-full overflow-hidden">
+<div class="h-full bg-primary-container w-[42%] transition-all duration-1000"></div>
+</div>
+</div>
+<!-- GPU Load -->
+<div class="space-y-sm">
+<div class="flex justify-between text-label-caps font-label-caps">
+<span class="text-on-surface-variant uppercase">CV Processing (GPU)</span>
+<span class="text-on-tertiary-container">88%</span>
+</div>
+<div class="h-1 bg-surface-container-highest w-full rounded-full overflow-hidden">
+<div class="h-full bg-on-tertiary-container w-[88%] transition-all duration-1000"></div>
+</div>
+</div>
+<!-- Memory -->
+<div class="space-y-sm">
+<div class="flex justify-between text-label-caps font-label-caps">
+<span class="text-on-surface-variant uppercase">Memory Buffer</span>
+<span class="text-primary-fixed-dim">2.4GB / 16GB</span>
+</div>
+<div class="h-1 bg-surface-container-highest w-full rounded-full overflow-hidden">
+<div class="h-full bg-primary-container w-[15%] transition-all duration-1000"></div>
+</div>
+</div>
+</div>
+<div class="mt-xl pt-lg border-t border-outline-variant/30 flex justify-center">
+<div class="flex gap-4 items-center">
+<span class="w-3 h-3 bg-primary-container rounded-sm animate-pulse"></span>
+<span class="font-label-caps text-label-caps text-primary uppercase tracking-widest">Pipeline Operational</span>
+</div>
+</div>
+</div>
+<!-- Intelligence Info -->
+<div class="flex-1 bg-surface-container-highest/90 backdrop-blur-lg border border-outline-variant rounded-lg p-lg overflow-hidden relative">
+<h3 class="font-headline-sm text-headline-sm text-primary uppercase tracking-tight mb-md">INTELLIGENCE</h3>
+<div class="text-data-mono text-data-mono text-outline-variant mb-xl">v4.2.0-stable</div>
+<div class="space-y-md">
+<div class="p-md bg-surface-container-low border-l-2 border-primary">
+<div class="text-[10px] text-outline uppercase font-label-caps">Latest Detection</div>
+<div class="font-plate-id text-on-surface uppercase mt-1">TX_H88-912</div>
+</div>
+<div class="p-md bg-surface-container-low border-l-2 border-outline-variant">
+<div class="text-[10px] text-outline uppercase font-label-caps">Inference Time</div>
+<div class="font-data-mono text-on-surface mt-1">12.4ms</div>
+</div>
+</div>
+<!-- Decorative HUD Element -->
+<div class="absolute bottom-4 right-4 opacity-10">
+<span class="material-symbols-outlined text-[80px]" style="font-variation-settings: 'FILL' 1;">bar_chart</span>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<script>
+        const terminal = document.getElementById('terminal-window');
+        const clearBtn = document.getElementById('clearLogs');
+        const logLevels = [
+            { label: '[INFO]', class: 'text-primary-fixed-dim', textClass: 'text-on-surface-variant' },
+            { label: '[WARN]', class: 'text-tertiary-fixed-dim', textClass: 'text-tertiary-fixed-dim' },
+            { label: '[ERROR]', class: 'text-on-tertiary-container', textClass: 'text-on-tertiary-container font-bold' }
+        ];
+
+        const logMessages = [
+            "Handshake completed with relay node 42.",
+            "Vehicle recognized in zone C: [PLATE_NUM]",
+            "Buffer overflow prevented in telemetry stream.",
+            "API endpoint response delayed. Check connectivity.",
+            "Encryption key rotated successfully.",
+            "High traffic detected on South-West corridor.",
+            "Automated lockdown protocol: INACTIVE.",
+            "Thread pool expanded to 12 instances."
+        ];
+
+        function addLogLine() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-GB', { hour12: false }) + '.' + now.getMilliseconds().toString().padStart(3, '0');
+            const level = logLevels[Math.floor(Math.random() * logLevels.length)];
+            const msg = logMessages[Math.floor(Math.random() * logMessages.length)];
+            
+            const logLine = document.createElement('div');
+            logLine.className = 'flex gap-4 opacity-0 transition-opacity duration-300';
+            logLine.innerHTML = `
+                <span class="text-outline-variant">${time}</span>
+                <span class="${level.class}">${level.label}</span>
+                <span class="${level.textClass}">${msg}</span>
+            `;
+            
+            terminal.appendChild(logLine);
+            setTimeout(() => logLine.classList.remove('opacity-0'), 10);
+            
+            // Auto scroll
+            terminal.scrollTop = terminal.scrollHeight;
+
+            // Keep terminal clean
+            if (terminal.children.length > 50) {
+                terminal.removeChild(terminal.children[1]); // Keep title
+            }
+        }
+
+        // Generate logs periodically
+        setInterval(addLogLine, 2000);
+
+        clearBtn.addEventListener('click', () => {
+            terminal.innerHTML = '<div class="text-outline-variant mb-4">-- [Buffer Cleared. Restarting Log Stream...] --</div>';
+        });
+
+        // Simulating some interactive UI feedback
+        document.querySelectorAll('input[type="checkbox"]').forEach(toggle => {
+            toggle.addEventListener('change', () => {
+                 const logEntry = document.createElement('div');
+                 logEntry.className = 'flex gap-4 text-primary italic py-2';
+                 logEntry.innerHTML = `<span class="text-outline-variant">--</span> <span>Category filter changed. Terminal updated.</span>`;
+                 terminal.appendChild(logEntry);
+                 terminal.scrollTop = terminal.scrollHeight;
+            });
+        });
+    </script>
+</body></html>

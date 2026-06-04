@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VIDS // LIVE TRACKING TERMINAL</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Hanken+Grotesk:wght@400;500&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .radar-sweep {
+            background: conic-gradient(from 0deg, rgba(0, 240, 255, 0.15) 0deg, transparent 90deg);
+            animation: sweep 4s linear infinite;
+        }
+        @keyframes sweep {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .ping {
+            animation: ping-pulse 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        @keyframes ping-pulse {
+            75%, 100% { transform: scale(2.5); opacity: 0; }
+        }
+        .glass-panel {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1f293d; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary-container overflow-hidden">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-surface/70 backdrop-blur-xl border-b border-outline-variant shadow-[0px_0px_15px_rgba(0,240,255,0.15)] flex justify-between items-center px-lg py-md">
+<div class="flex items-center gap-md">
+<span class="font-plate-id text-plate-id text-primary tracking-widest">VIDS // SECURITY RADAR</span>
+</div>
+<div class="hidden md:flex gap-lg items-center">
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed-dim transition-colors duration-300" href="#">Dashboard</a>
+<a class="text-primary font-bold border-b-2 border-primary transition-colors duration-300" href="#">Live Tracking</a>
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed-dim transition-colors duration-300" href="#">Plate Database</a>
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed-dim transition-colors duration-300" href="#">Analytics</a>
+</div>
+<div class="flex items-center gap-md">
+<button class="material-symbols-outlined text-primary hover:text-primary-fixed-dim active:scale-95 transition-all">notifications</button>
+<button class="material-symbols-outlined text-primary hover:text-primary-fixed-dim active:scale-95 transition-all">settings</button>
+<button class="material-symbols-outlined text-primary hover:text-primary-fixed-dim active:scale-95 transition-all">account_circle</button>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-64 z-40 bg-surface-container/80 backdrop-blur-md border-r border-outline-variant flex flex-col pt-24 pb-lg">
+<div class="px-md mb-xl">
+<div class="flex items-center gap-sm p-sm rounded bg-surface-bright/20 border border-outline-variant">
+<div class="w-8 h-8 rounded-full bg-primary/20 border border-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[18px]">security</span>
+</div>
+<div>
+<p class="font-label-caps text-label-caps text-primary">OPERATOR_01</p>
+<p class="text-[10px] text-outline uppercase tracking-tighter">Terminal Active</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-xs px-xs">
+<a class="flex items-center gap-md px-md py-sm text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-label-caps group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">dashboard</span> Dashboard
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-primary border-r-4 border-primary bg-primary/10 font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">radar</span> Live Tracking
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-label-caps group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">license</span> Plate Database
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-label-caps group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">analytics</span> Analytics
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-label-caps group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">terminal</span> System Logs
+            </a>
+</nav>
+<div class="mt-auto px-xs space-y-xs">
+<button class="w-full py-md mb-md bg-on-tertiary-container text-white font-label-caps text-label-caps hover:brightness-125 transition-all active:scale-95">EMERGENCY LOCKDOWN</button>
+<a class="flex items-center gap-md px-md py-sm text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">help</span> Support
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-outline hover:text-on-surface hover:bg-surface-bright/50 transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">logout</span> Logout
+            </a>
+</div>
+</aside>
+<!-- Main Tactical Content -->
+<main class="ml-64 mr-80 pt-24 h-screen relative overflow-hidden bg-[#090a0f]">
+<!-- Tactical Map Engine Simulation -->
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-40 grayscale contrast-125" data-alt="A dark, high-contrast satellite aerial view of a dense metropolitan city grid at night. The image is stylized with a deep blue and slate grey color palette, featuring sharp street definitions and glowing nodes representing urban intersections. The visual style is tactical and clinical, resembling a surveillance system interface with subtle grid overlays and digital noise." data-location="Tokyo, Japan" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPHLZe34U_t-9_RQ7IjMm41CqdEJr-TVwxwpasju0wjqcTmx_CRLgwgHd5wjuM2YDd20cbY-A7ghU-_lwi4jpLI4L6263S29n8OVxegqi15C9XRyzjmjRgM2U81kVVKl5CiG8TTlj6uD7mr0GDdj7SniJ0t8iGk8mRADEQ7k22cLC1ZCz99fyJxzjG8fTQw2QfLjgXzR__CGZ7WuMLWikHxEQEGY2OB54zCHrE0Gd7UCxCg89dGxNMEmafa7Gbf2tuZPA33oqF3qJS"/>
+<!-- Radar Sweep Overlay -->
+<div class="absolute inset-0 radar-sweep opacity-20 pointer-events-none origin-center"></div>
+<!-- Grid Lines -->
+<div class="absolute inset-0 bg-[linear-gradient(rgba(31,41,61,0.2)_1px,transparent_1px),linear-gradient(90deg,rgba(31,41,61,0.2)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none"></div>
+<!-- Interactive Vehicle Markers -->
+<div class="absolute top-[35%] left-[45%] group cursor-pointer">
+<div class="relative">
+<div class="ping absolute -inset-2 bg-primary/40 rounded-full"></div>
+<div class="w-4 h-4 bg-primary border-2 border-white rounded-sm rotate-45 shadow-[0_0_10px_#00f0ff] animate-pulse"></div>
+<!-- Hover Data Card -->
+<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-4 w-48 bg-[#111522]/90 backdrop-blur-md border border-primary p-md rounded shadow-[0_0_15px_rgba(0,240,255,0.3)] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+<div class="flex justify-between items-center border-b border-outline-variant pb-xs mb-xs">
+<span class="font-plate-id text-[12px] text-primary">TX-9921-S</span>
+<span class="bg-primary text-black px-1 text-[10px] font-bold">LOCKED</span>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-[10px] text-outline uppercase"><span>Velocity</span><span class="text-on-surface font-data-mono">82 KM/H</span></div>
+<div class="flex justify-between text-[10px] text-outline uppercase"><span>Heading</span><span class="text-on-surface font-data-mono">NE 42.1°</span></div>
+<div class="flex justify-between text-[10px] text-outline uppercase"><span>Alt</span><span class="text-on-surface font-data-mono">0.0 M</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="absolute top-[60%] left-[20%] group cursor-pointer">
+<div class="relative">
+<div class="ping absolute -inset-2 bg-error/40 rounded-full"></div>
+<div class="w-4 h-4 bg-on-tertiary-container border-2 border-white rounded-sm rotate-45 shadow-[0_0_10px_#be0c1e] animate-pulse"></div>
+</div>
+</div>
+</div>
+<!-- Scanning HUD Line -->
+<div class="absolute left-0 w-full h-[2px] bg-primary/30 shadow-[0_0_10px_#00f0ff] animate-[scan_8s_linear_infinite] z-10 pointer-events-none"></div>
+<style>@keyframes scan { 0% { top: 0; } 100% { top: 100%; } }</style>
+<!-- Map Controls -->
+<div class="absolute bottom-lg left-lg z-20 flex flex-col gap-sm">
+<div class="flex flex-col bg-[#111522]/70 backdrop-blur-md border border-outline-variant p-xs">
+<button class="p-sm hover:bg-primary/20 text-on-surface-variant hover:text-primary transition-all"><span class="material-symbols-outlined">add</span></button>
+<div class="h-[1px] bg-outline-variant mx-1"></div>
+<button class="p-sm hover:bg-primary/20 text-on-surface-variant hover:text-primary transition-all"><span class="material-symbols-outlined">remove</span></button>
+</div>
+<div class="bg-[#111522]/70 backdrop-blur-md border border-outline-variant p-xs flex flex-col">
+<button class="p-sm hover:bg-primary/20 text-primary transition-all" title="Street View"><span class="material-symbols-outlined">layers</span></button>
+<button class="p-sm hover:bg-primary/20 text-on-surface-variant hover:text-primary transition-all" title="Thermal View"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">thermostat</span></button>
+<button class="p-sm hover:bg-primary/20 text-on-surface-variant hover:text-primary transition-all" title="Satellite View"><span class="material-symbols-outlined">public</span></button>
+</div>
+</div>
+<!-- Data Overlays (Top Right Map Area) -->
+<div class="absolute top-md right-md z-20 flex flex-col gap-md items-end">
+<div class="bg-[#111522]/80 backdrop-blur-md border border-outline-variant p-md w-64 shadow-[0_0_20px_rgba(0,0,0,0.4)]">
+<div class="flex items-center justify-between mb-md">
+<h3 class="font-label-caps text-label-caps text-primary uppercase">Sector Delta-4</h3>
+<span class="text-[10px] text-primary/60 font-data-mono">03:41:09 GMT</span>
+</div>
+<div class="space-y-sm">
+<div class="flex items-center justify-between">
+<span class="text-[12px] text-outline">Active Signals</span>
+<span class="text-primary font-data-mono font-bold">1,242</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1">
+<div class="bg-primary h-full w-[65%]"></div>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-[12px] text-outline">Alert Density</span>
+<span class="text-error font-data-mono font-bold">HIGH</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- NavigationDrawer (Right Panel: Intelligence) -->
+<aside class="fixed right-0 top-0 h-full w-80 z-40 bg-surface-container-highest/90 backdrop-blur-lg border-l border-outline-variant flex flex-col pt-24 shadow-[-10px_0px_30px_rgba(0,0,0,0.5)]">
+<div class="px-md pb-md border-b border-outline-variant">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 border border-primary/40 flex items-center justify-center bg-primary/5">
+<span class="material-symbols-outlined text-primary">analytics</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-primary">INTELLIGENCE</h2>
+<p class="font-data-mono text-[10px] text-outline-variant">v4.2.0-stable // ACTIVE_PURSUITS</p>
+</div>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto px-md py-md space-y-md">
+<!-- Pursuit Card 1 -->
+<div class="group border border-outline-variant bg-surface/40 p-md hover:border-primary hover:shadow-[0_0_15px_rgba(0,240,255,0.15)] transition-all cursor-pointer">
+<div class="flex justify-between items-start mb-sm">
+<span class="font-plate-id text-[16px] text-primary">B-7729-LX</span>
+<span class="bg-on-tertiary-container px-2 py-[2px] text-[10px] font-bold text-white uppercase tracking-wider">Pursuit</span>
+</div>
+<div class="grid grid-cols-2 gap-xs text-[11px] text-outline-variant uppercase mb-md">
+<div class="border-l border-primary/30 pl-2">
+<p>Coords</p>
+<p class="text-on-surface font-data-mono">35.68 N, 139.75 E</p>
+</div>
+<div class="border-l border-primary/30 pl-2">
+<p>Velocity</p>
+<p class="text-on-surface font-data-mono">142 km/h</p>
+</div>
+</div>
+<div class="flex gap-xs">
+<button class="flex-1 py-xs border border-primary text-primary text-[10px] font-bold hover:bg-primary hover:text-black transition-all">INTERCEPT</button>
+<button class="flex-1 py-xs border border-outline-variant text-outline text-[10px] font-bold hover:bg-surface-bright transition-all">DETAILS</button>
+</div>
+</div>
+<!-- Pursuit Card 2 -->
+<div class="group border border-outline-variant bg-surface/40 p-md hover:border-primary transition-all cursor-pointer opacity-70 hover:opacity-100">
+<div class="flex justify-between items-start mb-sm">
+<span class="font-plate-id text-[16px] text-on-surface-variant">J-4410-ZZ</span>
+<span class="bg-secondary-container px-2 py-[2px] text-[10px] font-bold text-on-secondary-container uppercase tracking-wider">Tracking</span>
+</div>
+<div class="grid grid-cols-2 gap-xs text-[11px] text-outline-variant uppercase mb-md">
+<div class="border-l border-outline-variant pl-2">
+<p>Coords</p>
+<p class="text-on-surface font-data-mono">35.62 N, 139.61 E</p>
+</div>
+<div class="border-l border-outline-variant pl-2">
+<p>Velocity</p>
+<p class="text-on-surface font-data-mono">45 km/h</p>
+</div>
+</div>
+<div class="flex gap-xs">
+<button class="flex-1 py-xs border border-outline-variant text-outline text-[10px] font-bold hover:bg-surface-bright transition-all">MONITOR</button>
+</div>
+</div>
+<!-- Recent Alert Log -->
+<div class="pt-md border-t border-outline-variant">
+<h4 class="font-label-caps text-label-caps text-outline mb-sm uppercase">Recent Events</h4>
+<div class="space-y-xs">
+<div class="text-[11px] border-l-2 border-on-tertiary-container pl-2 py-1 bg-on-tertiary-container/5">
+<p class="text-on-surface">Speed Violation: Sector D4</p>
+<p class="text-outline-variant font-data-mono text-[9px]">02:14:44 // B-7729-LX</p>
+</div>
+<div class="text-[11px] border-l-2 border-primary pl-2 py-1 bg-primary/5">
+<p class="text-on-surface">Object Identified: Black Sedan</p>
+<p class="text-outline-variant font-data-mono text-[9px]">02:12:10 // A-1102-PK</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Panel Navigation Tabs -->
+<div class="grid grid-cols-3 border-t border-outline-variant">
+<button class="py-md text-primary bg-primary/5 font-data-mono text-data-mono flex flex-col items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">bar_chart</span>
+<span class="text-[9px]">STATS</span>
+</button>
+<button class="py-md text-outline-variant hover:text-primary transition-colors font-data-mono text-data-mono flex flex-col items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">history</span>
+<span class="text-[9px]">HISTORY</span>
+</button>
+<button class="py-md text-outline-variant hover:text-primary transition-colors font-data-mono text-data-mono flex flex-col items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">settings_heart</span>
+<span class="text-[9px]">HEALTH</span>
+</button>
+</div>
+</aside>
+<!-- UI Overlay Assets (Static Telemetry) -->
+<div class="fixed bottom-lg right-[340px] z-20 pointer-events-none">
+<div class="bg-[#111522]/80 backdrop-blur-md border border-primary/30 p-sm text-[10px] font-data-mono text-primary flex items-center gap-md">
+<div class="flex items-center gap-xs">
+<span class="w-1.5 h-1.5 bg-primary rounded-full animate-pulse"></span>
+<span>SYSTEM_LINK_STABLE</span>
+</div>
+<div class="w-[1px] h-3 bg-outline-variant"></div>
+<span>LATENCY: 4.2ms</span>
+<div class="w-[1px] h-3 bg-outline-variant"></div>
+<span>PKT_LOSS: 0.00%</span>
+</div>
+</div>
+<!-- Micro-interaction JS -->
+<script>
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', function() {
+                this.classList.add('scale-95');
+                setTimeout(() => this.classList.remove('scale-95'), 150);
+            });
+        });
+
+        // Simulating coordinate updates
+        setInterval(() => {
+            const monos = document.querySelectorAll('.font-data-mono');
+            monos.forEach(el => {
+                if(el.innerText.includes('N,')) {
+                    let parts = el.innerText.split(' ');
+                    let lat = parseFloat(parts[0]);
+                    lat += (Math.random() - 0.5) * 0.0001;
+                    el.innerText = `${lat.toFixed(4)} N, ${parts[2]} E`;
+                }
+            });
+        }, 3000);
+    </script>
+</body></html>
